@@ -1,0 +1,216 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+}
+
+body {
+    display: grid;
+    grid-template-columns: 58% 42%;
+    min-height: 100vh;
+    background: #150230;
+    color: #ffffff;
+    font-family: "Poppins", sans-serif;
+}
+
+/* Lado esquerdo: ilustração */
+.ilustracao {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 36px 60px 48px;
+    background: url("../images/espaco.svg") left top / cover;
+}
+
+.logo {
+    width: 170px;
+    height: auto;
+    align-self: flex-start;
+}
+
+.slogan {
+    font-size: clamp(32px, 3.6vw, 52px);
+    font-weight: 700;
+    line-height: 1.05;
+}
+
+.slogan span {
+    display: block;
+    color: #818cf8;
+}
+
+/* Lado direito: formulário */
+.painel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 32px;
+}
+
+.conteudo {
+    width: 100%;
+    max-width: 460px;
+    animation: aparecer 0.5s ease;
+}
+
+h1 {
+    margin-bottom: 28px;
+    font-size: clamp(48px, 5vw, 72px);
+    line-height: 1.1;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.campo {
+    width: 100%;
+    height: 60px;
+    margin-bottom: 20px;
+    padding: 0 20px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background-color: #261046;
+    color: #ffffff;
+    font: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#email {
+    padding-left: 56px;
+    background-image: url("../images/email.svg");
+    background-repeat: no-repeat;
+    background-position: 18px center;
+}
+
+.campo::placeholder {
+    color: #a196b3;
+}
+
+.campo:focus {
+    border-color: #818cf8;
+    box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.25);
+    outline: none;
+}
+
+.campo-senha {
+    position: relative;
+}
+
+.campo-senha .campo {
+    padding-right: 100px;
+}
+
+.mostrar {
+    position: absolute;
+    top: 0;
+    right: 8px;
+    height: 60px;
+    padding: 0 12px;
+    border: none;
+    background: none;
+    color: #a5adfb;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.botao {
+    width: 100%;
+    height: 62px;
+    margin-top: 4px;
+    border: none;
+    border-radius: 18px;
+    background: linear-gradient(90deg, #4f46e5, #818cf8);
+    color: #ffffff;
+    font: inherit;
+    font-size: 20px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.2s, filter 0.2s;
+}
+
+.botao:hover {
+    filter: brightness(1.2);
+    transform: translateY(-2px);
+}
+
+.botao:active {
+    transform: translateY(0);
+}
+
+.rodape {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid #44345d;
+    color: #c9c0d6;
+    font-size: 14px;
+}
+
+a {
+    color: #a5adfb;
+}
+
+/* Dashboard */
+.boas-vindas {
+    font-size: 20px;
+    overflow-wrap: anywhere;
+}
+
+.detalhe {
+    margin: 8px 0 28px;
+    color: #c9c0d6;
+    overflow-wrap: anywhere;
+}
+
+/* Mensagens de erro e sucesso */
+.mensagem {
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.erro {
+    background: #4d1238;
+    color: #ffb8cf;
+}
+
+.sucesso {
+    background: #103f49;
+    color: #a4f0e0;
+}
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+}
+
+/* Celular */
+@media (max-width: 800px) {
+    body {
+        grid-template-columns: 1fr;
+        grid-template-rows: 240px 1fr;
+        background: #240a45;
+    }
+
+    .ilustracao {
+        padding: 24px 32px;
+    }
+
+    .slogan {
+        display: none;
+    }
+
+    .painel {
+        align-items: flex-start;
+    }
+
+    .campo {
+        background-color: #190530;
+    }
+}
