@@ -1,12 +1,14 @@
 
 
 from flask import Flask, flash, redirect, render_template, request, url_for
+from database import criar_tabela
 
 app = Flask(__name__,  #onde ta o html / css
 template_folder="../frontend/templates",
 static_folder="../frontend/static",
 )
 app.config.from_pyfile("instance/config.py")
+criar_tabela()
 
 @app.route("/")
 def home():
@@ -28,7 +30,7 @@ def register():
         elif "@" not in email:
             flash("Digite um email válido", "erro")
         elif len(senha) < 8:
-            flash("A senha precisa ter pelo menos 8 caractéres.", "erro")
+            flash("A senha precisa ter pelo menos 8 caracteres.", "erro")
         else:
             flash("Dados válidos!", "sucesso")
 
