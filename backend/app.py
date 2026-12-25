@@ -1,5 +1,5 @@
 
-
+import re
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import generate_password_hash, check_password_hash
 from database import buscar_por_email, buscar_por_id, cadastrar_usuario, criar_tabela
@@ -51,7 +51,7 @@ def register():
 
         if not nome or not email or not senha:
             flash("Preencha todos os campos.", "erro")
-        elif "@" not in email:
+        elif not re.fullmatch(r"[^@\s]+@([a-z]+\.)+(com|net|org|br)", email):
             flash("Digite um email válido", "erro")
         elif len(senha) < 8:
             flash("A senha precisa ter pelo menos 8 caracteres.", "erro")
