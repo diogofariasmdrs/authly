@@ -24,3 +24,19 @@ def criar_tabela():
 
     conexao.commit()
     conexao.close()
+
+
+
+def cadastrar_usuario(nome, email, senha_hash):
+    conexao = conectar()
+    try:
+        conexao.execute(
+            "INSERT INTO usuarios (nome, email, senha_hash) VALUES (?, ?, ?)",
+            (nome, email, senha_hash),
+        )
+        conexao.commit()
+        return True
+    except sqlite3.IntegrityError:
+        return False
+    finally:
+        conexao.close()

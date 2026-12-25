@@ -1,7 +1,9 @@
 
 
 from flask import Flask, flash, redirect, render_template, request, url_for
-from database import criar_tabela
+from database import cadastrar_usuario, criar_tabela
+from werkzeug.security import generate_password_hash
+
 
 app = Flask(__name__,  #onde ta o html / css
 template_folder="../frontend/templates",
@@ -31,8 +33,11 @@ def register():
             flash("Digite um email válido", "erro")
         elif len(senha) < 8:
             flash("A senha precisa ter pelo menos 8 caracteres.", "erro")
+        elif not cadastrar_usuario(nome, email, generate_password_hash(senha)):
+            flash("Este e-mail já está cadastrado.", "erro")
         else:
-            flash("Dados válidos!", "sucesso")
+            flash("Conta criada! Agora é só entrar.", "sucesso")
+            return redirect(url_for("login"))
 
     return render_template("register.html")
 
