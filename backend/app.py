@@ -20,7 +20,7 @@ def login():
 def register():
     if request.method == "POST":
         nome = request.form.get("nome", "")
-        email = request.form.get("email", "")
+        email = request.form.get("email", "").strip().lower()
         senha = request.form.get("senha", "")
 
         if not nome or not email or not senha:
