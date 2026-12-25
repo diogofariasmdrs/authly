@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, redirect, render_template, request, url_for
 
 app = Flask(__name__,  #onde ta o html / css
 template_folder="../frontend/templates",
@@ -7,7 +7,15 @@ static_folder="../frontend/static",
 
 @app.route("/")
 def home():
-    return "Authly no ar"
+    return redirect(url_for("login"))
+
+@app.route("/login")
+def login():
+    return render_template("login.html")
+
+@app.route("/register")
+def register():
+    return render_template("register.html")
 
 if __name__ == "__main__":
     app.run(debug=True)
