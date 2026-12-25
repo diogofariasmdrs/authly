@@ -3,4 +3,7 @@
 {% block conteudo %}
 <h1>OLÁ!</h1>
 <p class="boas-vindas">Que bom ter você aqui, {{ usuario["nome"] }}.</p>
+
+<form action="{{ url_for('logout') }}" method="post">
+<button class="botao" type="submit">Sair</button> </form>
 {% endblock %}
