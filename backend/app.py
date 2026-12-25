@@ -1,9 +1,12 @@
-from flask import Flask, redirect, render_template, request, url_for
+
+
+from flask import Flask, flash, redirect, render_template, request, url_for
 
 app = Flask(__name__,  #onde ta o html / css
 template_folder="../frontend/templates",
 static_folder="../frontend/static",
 )
+app.config.from_pyfile("instance/config.py")
 
 @app.route("/")
 def home():
@@ -19,7 +22,15 @@ def register():
         nome = request.form.get("nome", "")
         email = request.form.get("email", "")
         senha = request.form.get("senha", "")
-        print("Recebi:", nome, email)
+
+        if not nome or not email or not senha:
+            flash("Preencha todos os campos.", "erro")
+        elif "@" not in email:
+            flash("Digite um email válido", "erro")
+        elif len(senha) < 8:
+            flash("A senha precisa ter pelo menos 8 caractéres.", "erro")
+        else:
+            flash("Dados válidos!", "sucesso")
 
     return render_template("register.html")
 

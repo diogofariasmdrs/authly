@@ -15,6 +15,9 @@
 
     <main class="painel">
         <div class="conteudo">
+            {% for categoria, mensagem in get_flashed_messages(with_categories=true) %}
+                <p class="mensagem {{ categoria }}">{{ mensagem }}</p>
+            {% endfor %}
             {% block conteudo %}{% endblock %}
         </div>
     </main>
