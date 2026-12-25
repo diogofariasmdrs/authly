@@ -13,8 +13,14 @@ def home():
 def login():
     return render_template("login.html")
 
-@app.route("/register")
+@app.route("/register", methods=["GET", "POST"])
 def register():
+    if request.method == "POST":
+        nome = request.form.get("nome", "")
+        email = request.form.get("email", "")
+        senha = request.form.get("senha", "")
+        print("Recebi:", nome, email)
+
     return render_template("register.html")
 
 if __name__ == "__main__":
