@@ -40,3 +40,17 @@ def cadastrar_usuario(nome, email, senha_hash):
         return False
     finally:
         conexao.close()
+
+def buscar_por_email(email):
+    conexao = conectar()
+    usuario = conexao.execute("SELECT * FROM usuarios WHERE email = ?", (email,)).fetchone()
+    conexao.close()
+    return usuario
+
+
+
+def buscar_por_id(usuario_id):
+    conexao = conectar()
+    usuario = conexao.execute("SELECT * FROM usuarios WHERE id = ?", (usuario_id,)).fetchone()
+    conexao.close()
+    return usuario

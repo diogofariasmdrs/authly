@@ -1,9 +1,8 @@
 
 
-from flask import Flask, flash, redirect, render_template, request, url_for
-from database import cadastrar_usuario, criar_tabela
-from werkzeug.security import generate_password_hash
-
+from flask import Flask, flash, redirect, render_template, request, session, url_for
+from werkzeug.security import generate_password_hash, check_password_hash
+from database import buscar_por_email, buscar_por_id, cadastrar_usuario, criar_tabela
 
 app = Flask(__name__,  #onde ta o html / css
 template_folder="../frontend/templates",
@@ -16,9 +15,32 @@ criar_tabela()
 def home():
     return redirect(url_for("login"))
 
-@app.route("/login")
+@app.route("/login", methods=["GET", "POST"])
 def login():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        senha = request.form.get("senha", "")
+        usuario = buscar_por_email(email)
+
+        if usuario and check_password_hash(usuario["senha_hash"], senha):
+            session.clear()
+            session["usuario_id"] = usuario["id"]
+            return redirect(url_for("dashboard"))
+
+        flash("E-mail ou senha incorretos.", "erro")
+
     return render_template("login.html")
+
+@app.route("/dashboard")
+def dashboard():
+    usuario = buscar_por_id(session.get("usuario_id"))
+
+    if usuario is None:
+        flash("Entre para acessar essa página.", "erro")
+        return redirect(url_for("login"))
+
+    return render_template("dashboard.html", usuario=usuario)
+
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
@@ -43,3 +65,4 @@ def register():
 
 if __name__ == "__main__":
     app.run(debug=True)
+
