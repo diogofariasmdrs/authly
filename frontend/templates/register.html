@@ -4,6 +4,11 @@
 {% block slogan %}Crie a <span>sua conta.</span>{% endblock %}
 {% block legenda %}Entre e faça parte do Authly.{% endblock %}
 
+{% block emblema %}
+<canvas id="emblema" data-tela="cadastro" aria-hidden="true"></canvas>
+<script src="{{ url_for('static', filename='js/emblema.js') }}" defer></script>
+{% endblock %}
+
 {% block conteudo %}
 <h1>Cadastro</h1>
 <p class="subtitulo">Preencha os dados para criar sua conta</p>

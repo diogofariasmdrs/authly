@@ -108,7 +108,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 40px 32px;
+    padding: 24px 32px;
 }
 
 /* Linha vertical entre as duas áreas */
@@ -128,6 +128,42 @@ body {
     max-width: 25em;
     font-size: clamp(16px, min(1.2vw, 2.3vh), 24px);
     animation: aparecer 0.5s ease;
+}
+
+/* Astronauta 3D acima do formulário (js/emblema.js).
+   Usa só a altura que sobra na tela, para não criar rolagem */
+#emblema {
+    display: block;
+    width: 100%;
+    height: clamp(0px, 100vh - 76px - 27em, 11em);
+}
+
+#emblema[data-tela="cadastro"] {
+    height: clamp(0px, 100vh - 76px - 33.5em, 9em);
+}
+
+/* Com mensagem de erro ou sucesso na tela, encolhe para caber */
+.conteudo:has(.mensagem) #emblema[data-tela="login"] {
+    height: clamp(0px, 100vh - 76px - 32em, 11em);
+}
+
+/* Sem espaço sobrando: melhor não mostrar do que mostrar espremido */
+@media (max-width: 700px), (max-height: 600px) {
+    #emblema {
+        display: none;
+    }
+}
+
+@media (max-height: 780px) {
+    #emblema[data-tela="cadastro"] {
+        display: none;
+    }
+}
+
+@media (max-height: 1000px) {
+    .conteudo:has(.mensagem) #emblema[data-tela="cadastro"] {
+        display: none;
+    }
 }
 
 h1 {

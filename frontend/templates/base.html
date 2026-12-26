@@ -26,6 +26,7 @@
 
         <main class="painel">
             <div class="conteudo">
+                {% block emblema %}{% endblock %}
                 {% for categoria, mensagem in get_flashed_messages(with_categories=true) %}
                     <p class="mensagem {{ categoria }}">{{ mensagem }}</p>
                 {% endfor %}
