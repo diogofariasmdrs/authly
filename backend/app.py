@@ -67,7 +67,7 @@ def register():
         if not csrf_valido():
             flash("Sua sessão expirou. Tente novamente.", "erro")
             return redirect(url_for("login"))
-        nome = request.form.get("nome", "")
+        nome = request.form.get("nome", "").strip()
         email = request.form.get("email", "").strip().lower()
         senha = request.form.get("senha", "")
 
