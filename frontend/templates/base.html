@@ -13,6 +13,9 @@
             <img class="logo" src="{{ url_for('static', filename='images/logo-clara.png') }}" alt="Authly">
 
             {% block chamada %}
+            <canvas id="espaco" data-entrada="{% block entrada %}chegada{% endblock %}" aria-hidden="true"></canvas>
+            <script src="{{ url_for('static', filename='js/espaco.js') }}"></script>
+
             <div class="chamada">
                 <p class="slogan">{% block slogan %}Bom ter você <span>de volta.</span>{% endblock %}</p>
                 <p class="legenda">{% block legenda %}{% endblock %}</p>

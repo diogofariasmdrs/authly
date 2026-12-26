@@ -34,7 +34,8 @@ body {
 }
 
 /* A arte fica atrás do texto e some aos poucos na direita e embaixo */
-.ilustracao::before {
+.ilustracao::before,
+#espaco {
     content: "";
     position: absolute;
     z-index: -1;
@@ -42,11 +43,23 @@ body {
     left: 0;
     width: min(115%, 112vh);
     aspect-ratio: 900 / 928;
-    background: url("../images/espaco.svg") left top / 100% 100%;
     mask-image:
         linear-gradient(to right, #000 60%, transparent 87%),
         linear-gradient(to bottom, #000 55%, transparent 85%);
     mask-composite: intersect;
+}
+
+.ilustracao::before {
+    background: url("../images/espaco.svg") left top / 100% 100%;
+}
+
+/* Cena 3D do login e do cadastro (js/espaco.js), por cima do fundo sem os planetas */
+.ilustracao.animada::before {
+    background-image: url("../images/espaco-fundo.svg");
+}
+
+#espaco {
+    pointer-events: none;
 }
 
 .logo {
@@ -272,7 +285,8 @@ a {
         padding: 24px 24px 12px;
     }
 
-    .ilustracao::before {
+    .ilustracao::before,
+    #espaco {
         width: min(115%, 480px);
     }
 
