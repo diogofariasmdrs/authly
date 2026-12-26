@@ -8,19 +8,28 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <section class="ilustracao">
-        <img class="logo" src="{{ url_for('static', filename='images/logo-clara.png') }}" alt="Authly">
-        <p class="slogan">ENTRE NA SUA <span>AVENTURA!</span></p>
-    </section>
+    <div class="cartao {% block layout %}{% endblock %}">
+        <section class="ilustracao">
+            <img class="logo" src="{{ url_for('static', filename='images/logo-clara.png') }}" alt="Authly">
 
-    <main class="painel">
-        <div class="conteudo">
-            {% for categoria, mensagem in get_flashed_messages(with_categories=true) %}
-                <p class="mensagem {{ categoria }}">{{ mensagem }}</p>
-            {% endfor %}
-            {% block conteudo %}{% endblock %}
-        </div>
-    </main>
+            {% block chamada %}
+            <div class="chamada">
+                <p class="slogan">{% block slogan %}Bom ter você <span>de volta.</span>{% endblock %}</p>
+                <p class="legenda">{% block legenda %}{% endblock %}</p>
+                <div class="indicadores" aria-hidden="true"><i></i><i></i><i></i></div>
+            </div>
+            {% endblock %}
+        </section>
+
+        <main class="painel">
+            <div class="conteudo">
+                {% for categoria, mensagem in get_flashed_messages(with_categories=true) %}
+                    <p class="mensagem {{ categoria }}">{{ mensagem }}</p>
+                {% endfor %}
+                {% block conteudo %}{% endblock %}
+            </div>
+        </main>
+    </div>
 
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>

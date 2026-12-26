@@ -1,15 +1,26 @@
 {% extends "base.html" %}
 
+{% block legenda %}Acesse sua conta e continue.{% endblock %}
+
 {% block conteudo %}
-<h1>ENTRAR</h1>
+<h1>Entrar</h1>
+<p class="subtitulo">Preencha os dados para acessar</p>
 
 <form action="{{ url_for('login') }}" method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
     <label for="email">E-mail</label>
-    <input class="campo" type="email" id="email" name="email" required>
+    <div class="entrada">
+        <img src="{{ url_for('static', filename='images/email.svg') }}" alt="">
+        <input class="campo" type="email" id="email" name="email" required>
+    </div>
 
     <label for="senha">Senha</label>
-    <input class="campo" type="password" id="senha" name="senha" required>
+    <div class="entrada campo-senha">
+        <img src="{{ url_for('static', filename='images/senha.svg') }}" alt="">
+        <input class="campo" type="password" id="senha" name="senha" required>
+        <button class="mostrar" type="button">Mostrar</button>
+    </div>
 
     <button class="botao" type="submit">Entrar</button>
 </form>
