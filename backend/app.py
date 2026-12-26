@@ -28,6 +28,9 @@ def home():
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
+    if buscar_por_id(session.get("usuario_id")):
+        return redirect(url_for("dashboard"))
+
     if request.method == "POST":
         if not csrf_valido():
             flash("Sua sessão expirou. Tente novamente.", "erro")
@@ -58,6 +61,8 @@ def dashboard():
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
+    if buscar_por_id(session.get("usuario_id")):
+        return redirect(url_for("dashboard"))
     if request.method == "POST":
         if not csrf_valido():
             flash("Sua sessão expirou. Tente novamente.", "erro")
