@@ -1,4 +1,5 @@
 
+import secrets
 import re
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -11,6 +12,16 @@ static_folder="../frontend/static",
 app.config.from_pyfile("instance/config.py")
 criar_tabela()
 
+def gerar_token_csrf():
+    if "csrf_token" not in session:
+        session["csrf_token"] = secrets.token_hex(32)
+    return session["csrf_token"]
+
+def csrf_valido():
+    enviado = request.form.get("csrf_token", "")
+    return "csrf_token" in session and enviado == session["csrf_token"]
+
+
 @app.route("/")
 def home():
     return redirect(url_for("login"))
@@ -18,6 +29,9 @@ def home():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
+        if not csrf_valido():
+            flash("Sua sessão expirou. Tente novamente.", "erro")
+            return redirect(url_for("login"))
         email = request.form.get("email", "").strip().lower()
         senha = request.form.get("senha", "")
         usuario = buscar_por_email(email)
@@ -29,7 +43,7 @@ def login():
 
         flash("E-mail ou senha incorretos.", "erro")
 
-    return render_template("login.html")
+    return render_template("login.html", csrf_token=gerar_token_csrf())
 
 @app.route("/dashboard")
 def dashboard():
@@ -39,12 +53,15 @@ def dashboard():
         flash("Entre para acessar essa página.", "erro")
         return redirect(url_for("login"))
 
-    return render_template("dashboard.html", usuario=usuario)
+    return render_template("dashboard.html", usuario=usuario, csrf_token=gerar_token_csrf())
 
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
+        if not csrf_valido():
+            flash("Sua sessão expirou. Tente novamente.", "erro")
+            return redirect(url_for("login"))
         nome = request.form.get("nome", "")
         email = request.form.get("email", "").strip().lower()
         senha = request.form.get("senha", "")
@@ -61,10 +78,13 @@ def register():
             flash("Conta criada! Agora é só entrar.", "sucesso")
             return redirect(url_for("login"))
 
-    return render_template("register.html")
+    return render_template("register.html", csrf_token=gerar_token_csrf())
 
 @app.route("/logout", methods =["POST"])
 def logout():
+    if not csrf_valido():
+        flash("Sua sessão expirou. Tente novamente.", "erro")
+        return redirect(url_for("login"))
     session.clear()
     flash("Você saiu da sua conta.", "sucesso")
     return redirect(url_for("login"))
