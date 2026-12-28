@@ -289,6 +289,188 @@ function desenharCadente(tempo) {
     ctx.globalAlpha = 1;
 }
 
+/* ---------- Foguete: sai debaixo do texto, pousa na lua e gira junto com ela ---------- */
+
+let legenda = null; // o texto vem depois deste script na página, então é buscado ao desenhar
+const VIAGEM = 11; // segundos de voo; a parte final é a mais lenta
+const GIRO_DA_LUA = 0.22;
+const POUSO = { altura: -0.72, giro: -0.35 }; // lugar da lua onde ele desce
+const GRANDE = 1.7;
+
+// Um ponto da superfície da lua, visto de frente. z negativo está do lado de trás
+function chaoDaLua(giro) {
+    const raio = Math.sqrt(1 - POUSO.altura * POUSO.altura);
+    return { x: Math.sin(giro) * raio, y: POUSO.altura, z: Math.cos(giro) * raio };
+}
+
+function suavizar(n) {
+    const v = Math.max(0, Math.min(n, 1));
+    return v * v * (3 - 2 * v);
+}
+
+function curva(a, b, c, d, v) {
+    const w = 1 - v;
+    const eixo = (e) => w * w * w * a[e] + 3 * w * w * v * b[e] + 3 * w * v * v * c[e] + v * v * v * d[e];
+    return { x: eixo("x"), y: eixo("y") };
+}
+
+// Caminho em duas curvas: do texto até o lado da lua, e dali por cima até o chão
+function tracarCaminho(lua, chao) {
+    const texto = legenda.getBoundingClientRect();
+    const area = tela.getBoundingClientRect();
+    const escala = 900 / area.width;
+    const inicio = { x: (texto.left - area.left) * escala + 4, y: (texto.bottom - area.top) * escala + 34 };
+    const lado = { x: lua.x + LUA.r + 85, y: lua.y - 10 };
+    const fora = Math.hypot(chao.x, chao.y);
+    const pe = LUA.r + 11 * GRANDE; // o corpo fica acima do chão, apoiado nas asas
+    const fim = { x: lua.x + chao.x * pe, y: lua.y + chao.y * pe };
+    const alto = { x: fim.x + (chao.x / fora) * 130, y: fim.y + (chao.y / fora) * 130 };
+
+    const pontos = [];
+    for (let i = 0; i <= 70; i++) {
+        pontos.push(curva(inicio, { x: inicio.x + 330, y: inicio.y + 70 }, { x: lado.x, y: lado.y + 230 }, lado, i / 70));
+    }
+    for (let i = 1; i <= 50; i++) {
+        pontos.push(curva(lado, { x: lado.x, y: lado.y - 130 }, alto, fim, i / 50));
+    }
+    // Distância percorrida até cada ponto, para a velocidade não mudar entre as curvas
+    let total = 0;
+    pontos.forEach(function (p, i) {
+        if (i) total += Math.hypot(p.x - pontos[i - 1].x, p.y - pontos[i - 1].y);
+        p.distancia = total;
+    });
+    return { pontos, total, ladoEm: pontos[70].distancia / total };
+}
+
+function desenharRastro(pontos, lugar, transparencia) {
+    ctx.save();
+    ctx.globalAlpha = transparencia;
+    ctx.lineCap = "round";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([0.1, 13]);
+    ctx.strokeStyle = "#bec4ff";
+    ctx.beginPath();
+    for (const p of pontos) {
+        if (p.distancia > lugar.distancia) break;
+        ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+    ctx.restore();
+}
+
+// "volta" é o quanto ele girou em pé: as asas e a janela mudam de lado como num objeto 3D
+function desenharCorpoDoFoguete(x, y, angulo, comprimento, volta, fogo) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angulo);
+    ctx.scale(GRANDE * comprimento, GRANDE);
+    if (fogo > 0.02) {
+        ctx.fillStyle = "#7fd6f5";
+        ctx.beginPath();
+        ctx.moveTo(-9, -3);
+        ctx.quadraticCurveTo(-9 - fogo * 13, 0, -9, 3);
+        ctx.fill();
+    }
+    const asa = function (frente) {
+        for (let i = 0; i < 4; i++) {
+            const a = volta + Math.PI / 4 + (i * Math.PI) / 2;
+            if (Math.cos(a) > 0 !== frente) continue;
+            const lado = Math.sin(a) * 10;
+            ctx.fillStyle = frente ? "#818cf8" : "#4f46b5";
+            ctx.beginPath();
+            ctx.moveTo(1, lado * 0.45);
+            ctx.lineTo(-11, lado);
+            ctx.lineTo(-8, lado * 0.3);
+            ctx.fill();
+        }
+    };
+    asa(false);
+    const casco = ctx.createLinearGradient(0, -7, 0, 7);
+    casco.addColorStop(0, "#9d94cf");
+    casco.addColorStop(0.55, "#efecff");
+    casco.addColorStop(1, "#ffffff");
+    ctx.fillStyle = casco;
+    ctx.beginPath();
+    ctx.moveTo(15, 0);
+    ctx.quadraticCurveTo(5, -8, -9, -4.5);
+    ctx.lineTo(-9, 4.5);
+    ctx.quadraticCurveTo(5, 8, 15, 0);
+    ctx.fill();
+    if (Math.cos(volta) > 0.05) {
+        ctx.fillStyle = "#4f46e5";
+        ctx.beginPath();
+        ctx.ellipse(3, Math.sin(volta) * 4.6, 2.5, 2.5 * Math.cos(volta), 0, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    asa(true);
+    ctx.restore();
+}
+
+// É chamada duas vezes: antes da lua (parte de trás) e depois dela (parte da frente)
+function desenharFoguete(tempo, lua, frente) {
+    legenda = legenda || document.querySelector(".legenda");
+    const partida = DURACAO + 0.4;
+    if (!legenda || !legenda.offsetWidth || tempo < partida) return; // no celular a legenda fica escondida
+
+    const t = (tempo - partida) / VIAGEM;
+    const parado = Math.max(0, tempo - partida - VIAGEM); // segundos desde o pouso
+    const alvo = chaoDaLua(POUSO.giro);
+
+    if (frente) {
+        const { pontos, total, ladoEm } = tracarCaminho(lua, alvo);
+        const v = 1 - Math.pow(1 - suavizar(t), 1.4); // acelera no começo e freia bem antes do chão
+        let i = 1;
+        while (i < pontos.length - 1 && pontos[i].distancia < v * total) i++;
+        const a = pontos[i - 1], b = pontos[i];
+        const entre = Math.min((v * total - a.distancia) / (b.distancia - a.distancia), 1);
+        const lugar = { x: a.x + (b.x - a.x) * entre, y: a.y + (b.y - a.y) * entre, distancia: v * total };
+        desenharRastro(pontos, lugar, 0.55 - 0.35 * suavizar(parado / 3));
+
+        if (t < 1) {
+            // Ao passar do lado da lua, para de seguir a curva e desce de ré, com o bico para fora
+            const rumo = Math.atan2(b.y - a.y, b.x - a.x);
+            const dePe = Math.atan2(alvo.y, alvo.x);
+            const vira = suavizar((v - ladoEm + 0.04) / 0.16);
+            const noLado = -Math.PI / 2;
+            const angulo = v < ladoEm ? rumo + (noLado - rumo) * vira : noLado + (dePe - noLado) * vira;
+            const achatar = 1 + (Math.hypot(alvo.x, alvo.y) - 1) * suavizar((v - 0.8) / 0.2);
+            const fogo = (0.85 + Math.sin(tempo * 40) * 0.15) * (1 - suavizar((t - 0.93) / 0.07));
+            desenharCorpoDoFoguete(lugar.x, lugar.y, angulo, achatar, 0, fogo);
+            return;
+        }
+    }
+    if (t < 1) return;
+
+    // Pousado: preso ao chão da lua, gira com as crateras, some atrás e volta
+    const volta = parado * GIRO_DA_LUA;
+    const chao = chaoDaLua(POUSO.giro + volta);
+    if (chao.z >= 0 !== frente) return;
+    const x = lua.x + chao.x * LUA.r, y = lua.y + chao.y * LUA.r;
+    const angulo = Math.atan2(chao.y, chao.x);
+
+    if (frente) {
+        ctx.save(); // sombra no chão
+        ctx.globalAlpha = 0.35 * Math.min(1, chao.z * 3);
+        ctx.fillStyle = "#2a1147";
+        ctx.beginPath();
+        ctx.ellipse(x, y, 15 * Math.max(chao.z, 0.15), 15, angulo, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+    if (parado < 1.6) { // poeira que sobe no pouso
+        const p = parado / 1.6;
+        for (let i = 0; i < 8; i++) {
+            const lado = (i % 2 ? 1 : -1) * (8 + i * 2.5) * (0.4 + p * 1.6);
+            ctx.globalAlpha = (1 - p) * 0.4;
+            circulo(x + lado, y - Math.sin(p * Math.PI * 0.6) * (4 + (i % 3) * 5), 2 + p * 4, "#d9c6ea");
+        }
+        ctx.globalAlpha = 1;
+    }
+    const altura = Math.hypot(chao.x, chao.y);
+    const base = 11 * GRANDE * altura;
+    desenharCorpoDoFoguete(x + Math.cos(angulo) * base, y + Math.sin(angulo) * base, angulo, altura, volta, 0);
+}
+
 // Coloca um corpo no lugar dele. "perto" muda quanto ele se move com o mouse
 function posicionar(corpo, perto, zoom, desenho) {
     ctx.save();
@@ -326,10 +508,13 @@ function desenhar(tempo, passo) {
         desenharLua(LUA_MENOR, craterasMenor, -tempo * 0.3, ["#c07ab8", "#5a2470", "#220540", "#1d0338"]);
     });
     const maior = { x: LUA.x + Math.sin(tempo * 0.35) * 12, y: LUA.y + Math.cos(tempo * 0.45) * 10 };
+    const lugarDaLua = { x: maior.x - camX * 46, y: maior.y - camY * 46 };
+    desenharFoguete(tempo, lugarDaLua, false);
     posicionar(maior, 46, zoom, function () {
         ctx.scale(crescer, crescer);
-        desenharLua(LUA, crateras, tempo * 0.22, ["#f0dcf5", "#a57cc4", "#43206f", "#5b2f86"]);
+        desenharLua(LUA, crateras, tempo * GIRO_DA_LUA, ["#f0dcf5", "#a57cc4", "#43206f", "#5b2f86"]);
     });
+    desenharFoguete(tempo, lugarDaLua, true);
 }
 
 /* ---------- Animação ---------- */
