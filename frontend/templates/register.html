@@ -19,13 +19,13 @@
     <label for="nome">Nome</label>
     <div class="entrada">
         <img src="{{ url_for('static', filename='images/usuario.svg') }}" alt="">
-        <input class="campo" type="text" id="nome" name="nome" required>
+        <input class="campo" type="text" id="nome" name="nome" value="{{ nome }}" required>
     </div>
 
     <label for="email">E-mail</label>
     <div class="entrada">
         <img src="{{ url_for('static', filename='images/email.svg') }}" alt="">
-        <input class="campo" type="email" id="email" name="email" required>
+        <input class="campo" type="email" id="email" name="email" value="{{email}}" required>
     </div>
 
     <label for="senha">Senha</label>
