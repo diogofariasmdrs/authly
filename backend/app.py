@@ -73,12 +73,14 @@ def register():
         if not csrf_valido():
             flash("Sua sessão expirou. Tente novamente.", "erro")
             return redirect(url_for("login"))
-        nome = request.form.get("nome", "").strip()
+        nome = " ".join(request.form.get("nome", "").split())
         email = request.form.get("email", "").strip().lower()
         senha = request.form.get("senha", "")
 
         if not nome or not email or not senha:
             flash("Preencha todos os campos.", "erro")
+        elif not re.fullmatch(r"[A-Za-zÀ-ÖØ-öø-ÿ ]{2,50}", nome):
+            flash("O nome deve ter de 2 a 50 letras, sem números ou símbolos.", "erro")
         elif not re.fullmatch(r"[^@\s]+@([a-z]+\.)+(com|net|org|br)", email):
             flash("Digite um email válido", "erro")
         elif len(senha) < 8:
