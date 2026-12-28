@@ -30,7 +30,9 @@ def home():
 def login():
     if buscar_por_id(session.get("usuario_id")):
         return redirect(url_for("dashboard"))
-
+    
+    email = '' #pra deixar de ficar vazio
+    
     if request.method == "POST":
         if not csrf_valido():
             flash("Sua sessão expirou. Tente novamente.", "erro")
@@ -46,7 +48,7 @@ def login():
 
         flash("E-mail ou senha incorretos.", "erro")
 
-    return render_template("login.html", csrf_token=gerar_token_csrf())
+    return render_template("login.html", csrf_token=gerar_token_csrf(), email=email)
 
 @app.route("/dashboard")
 def dashboard():
@@ -63,6 +65,10 @@ def dashboard():
 def register():
     if buscar_por_id(session.get("usuario_id")):
         return redirect(url_for("dashboard"))
+
+    nome = ""
+    email = ""
+
     if request.method == "POST":
         if not csrf_valido():
             flash("Sua sessão expirou. Tente novamente.", "erro")
@@ -83,7 +89,7 @@ def register():
             flash("Conta criada! Agora é só entrar.", "sucesso")
             return redirect(url_for("login"))
 
-    return render_template("register.html", csrf_token=gerar_token_csrf())
+    return render_template("register.html", csrf_token=gerar_token_csrf(), nome = nome, email = email)
 
 @app.route("/logout", methods =["POST"])
 def logout():
