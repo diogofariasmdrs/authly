@@ -12,6 +12,8 @@ static_folder="../frontend/static",
 app.config.from_pyfile("instance/config.py")
 criar_tabela()
 
+SENHAS_FRACAS = {"12345678", "123456789", "1234567890", "11111111", "password", "senha123", "qwertyui"}
+
 def gerar_token_csrf():
     if "csrf_token" not in session:
         session["csrf_token"] = secrets.token_hex(32)
@@ -77,7 +79,7 @@ def register():
         email = request.form.get("email", "").strip().lower()
         senha = request.form.get("senha", "")
         confirmar = request.form.get("confirmar", "")
-        
+
         if not nome or not email or not senha:
             flash("Preencha todos os campos.", "erro")
         elif not re.fullmatch(r"[A-Za-zÀ-ÖØ-öø-ÿ ]{2,50}", nome):
@@ -88,6 +90,8 @@ def register():
             flash("A senha precisa ter pelo menos 8 caracteres.", "erro")
         elif senha != confirmar:
             flash("As senhas não são iguais.", "erro")
+        elif senha.lower() in SENHAS_FRACAS:
+            flash("Essa senha é muito fácil de adivinhar. Escolha outra.", "erro")        
         elif not cadastrar_usuario(nome, email, generate_password_hash(senha)):
             flash("Este e-mail já está cadastrado.", "erro")
         else:
