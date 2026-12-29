@@ -76,7 +76,8 @@ def register():
         nome = " ".join(request.form.get("nome", "").split())
         email = request.form.get("email", "").strip().lower()
         senha = request.form.get("senha", "")
-
+        confirmar = request.form.get("confirmar", "")
+        
         if not nome or not email or not senha:
             flash("Preencha todos os campos.", "erro")
         elif not re.fullmatch(r"[A-Za-zÀ-ÖØ-öø-ÿ ]{2,50}", nome):
@@ -85,6 +86,8 @@ def register():
             flash("Digite um email válido", "erro")
         elif len(senha) < 8:
             flash("A senha precisa ter pelo menos 8 caracteres.", "erro")
+        elif senha != confirmar:
+            flash("As senhas não são iguais.", "erro")
         elif not cadastrar_usuario(nome, email, generate_password_hash(senha)):
             flash("Este e-mail já está cadastrado.", "erro")
         else:
