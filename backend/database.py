@@ -54,3 +54,11 @@ def buscar_por_id(usuario_id):
     usuario = conexao.execute("SELECT * FROM usuarios WHERE id = ?", (usuario_id,)).fetchone()
     conexao.close()
     return usuario
+
+# senha nova
+
+def atualizar_senha(usuario_id, senha_hash):
+    conexao = conectar()
+    conexao.execute("UPDATE usuarios SET senha_hash = ? WHERE id = ?", (senha_hash, usuario_id))
+    conexao.commit()
+    conexao.close()

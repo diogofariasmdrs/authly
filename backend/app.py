@@ -3,7 +3,7 @@ import secrets
 import re
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import generate_password_hash, check_password_hash
-from database import buscar_por_email, buscar_por_id, cadastrar_usuario, criar_tabela
+from database import atualizar_senha, buscar_por_email, buscar_por_id, cadastrar_usuario, criar_tabela
 
 app = Flask(__name__,  #onde ta o html / css
 template_folder="../frontend/templates",
@@ -99,6 +99,38 @@ def register():
             return redirect(url_for("login"))
 
     return render_template("register.html", csrf_token=gerar_token_csrf(), nome = nome, email = email)
+
+@app.route("/trocar-senha", methods=["GET", "POST"])
+def trocar_senha():
+    usuario = buscar_por_id(session.get("usuario_id"))
+
+    if usuario is None:
+        flash("Entre para acessar essa página.", "erro")
+        return redirect(url_for("login"))
+
+    if request.method == "POST":
+        if not csrf_valido():
+            flash("Sua sessão expirou. Tente novamente.", "erro")
+            return redirect(url_for("trocar_senha"))
+        atual = request.form.get("atual", "")
+        senha = request.form.get("senha", "")
+        confirmar = request.form.get("confirmar", "")
+
+        if not check_password_hash(usuario["senha_hash"], atual):
+            flash("A senha atual está incorreta.", "erro")
+        elif len(senha) < 8:
+            flash("A senha precisa ter pelo menos 8 caracteres.", "erro")
+        elif senha != confirmar:
+            flash("As senhas não são iguais.", "erro")
+        elif senha.lower() in SENHAS_FRACAS:
+            flash("Essa senha é muito fácil de adivinhar. Escolha outra.", "erro")
+        else:
+            atualizar_senha(usuario["id"], generate_password_hash(senha))
+            flash("Senha trocada!", "sucesso")
+            return redirect(url_for("dashboard"))
+
+    return render_template("trocar_senha.html", csrf_token=gerar_token_csrf())
+
 
 @app.route("/logout", methods =["POST"])
 def logout():
