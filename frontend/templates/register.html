@@ -28,11 +28,21 @@
         <input class="campo" type="email" id="email" name="email" value="{{email}}" required>
     </div>
 
-    <label for="senha">Senha</label>
-    <div class="entrada campo-senha">
-        <img src="{{ url_for('static', filename='images/senha.svg') }}" alt="">
-        <input class="campo" type="password" id="senha" name="senha" required>
-        <button class="mostrar" type="button">Mostrar</button>
+    <div class="senhas">
+        <div>
+            <label for="senha">Senha</label>
+            <div class="entrada campo-senha">
+                <img src="{{ url_for('static', filename='images/senha.svg') }}" alt="">
+                <input class="campo" type="password" id="senha" name="senha" autocomplete="new-password" required>
+            </div>
+        </div>
+        <div>
+            <label for="confirmar">Confirmar</label>
+            <div class="entrada campo-senha">
+                <input class="campo" type="password" id="confirmar" name="confirmar" autocomplete="new-password" required>
+                <button class="mostrar" type="button">Mostrar</button>
+            </div>
+        </div>
     </div>
 
     <button class="botao" type="submit">Criar conta</button>

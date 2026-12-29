@@ -339,7 +339,7 @@
             return pose;
         }
 
-        if (campo === senha || (campo && campo.classList.contains("mostrar"))) {
+        if (campo && campo.closest(".campo-senha")) {
             // Tapa os olhos; com "Mostrar" ligado, espia por cima das mãos.
             // Só olha qual campo está em uso, nunca o que está escrito na senha
             const y = senha.type === "password" ? 0.46 : 0.12;
