@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block slogan %}Troque a <span>sua senha.</span>{% endblock %}
+{% block legenda %}Escolha uma que só você saiba.{% endblock %}
+
+{% block emblema %}
+<canvas id="emblema" data-tela="login" aria-hidden="true"></canvas>
+<script src="{{ url_for('static', filename='js/emblema.js') }}" defer></script>
+{% endblock %}
+
+{% block conteudo %}
+<h1>Trocar senha</h1>
+<p class="subtitulo">Confirme a senha atual e crie uma nova</p>
+
+<form action="{{ url_for('trocar_senha') }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <label for="atual">Senha atual</label>
+    <div class="entrada campo-senha">
+        <img src="{{ url_for('static', filename='images/senha.svg') }}" alt="">
+        <input class="campo" type="password" id="atual" name="atual" autocomplete="current-password" required>
+    </div>
+
+    <div class="senhas">
+        <div>
+            <label for="senha">Nova senha</label>
+            <div class="entrada campo-senha">
+                <img src="{{ url_for('static', filename='images/senha.svg') }}" alt="">
+                <input class="campo" type="password" id="senha" name="senha" autocomplete="new-password" required>
+            </div>
+        </div>
+        <div>
+            <label for="confirmar">Confirmar</label>
+            <div class="entrada campo-senha">
+                <input class="campo" type="password" id="confirmar" name="confirmar" autocomplete="new-password" required>
+                <button class="mostrar" type="button">Mostrar</button>
+            </div>
+        </div>
+    </div>
+
+    <button class="botao" type="submit">Salvar nova senha</button>
+</form>
+
+<p class="rodape"><a href="{{ url_for('dashboard') }}">Voltar</a></p>
+{% endblock %}
