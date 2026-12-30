@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block slogan %}Proteja a <span>sua conta.</span>{% endblock %}
+{% block legenda %}Um código por e-mail além da senha.{% endblock %}
+
+{% block emblema %}
+<canvas id="emblema" data-tela="login" aria-hidden="true"></canvas>
+<script src="{{ url_for('static', filename='js/emblema.js') }}" defer></script>
+{% endblock %}
+
+{% block conteudo %}
+<h1>Duas etapas</h1>
+
+<form action="{{ url_for('duas_etapas') }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    {% if ativa %}
+    <p class="subtitulo">A verificação está ligada. Para desligar, digite sua senha.</p>
+
+    <label for="senha">Senha</label>
+    <div class="entrada campo-senha">
+        <img src="{{ url_for('static', filename='images/senha.svg') }}" alt="">
+        <input class="campo" type="password" id="senha" name="senha" required>
+        <button class="mostrar" type="button">Mostrar</button>
+    </div>
+
+    <button class="botao" type="submit">Desativar</button>
+    {% else %}
+    <p class="subtitulo">Ao entrar, você também vai digitar um código enviado por e-mail.</p>
+
+    <button class="botao" type="submit">Ativar</button>
+    {% endif %}
+</form>
+
+<p class="rodape"><a href="{{ url_for('dashboard') }}">Voltar</a></p>
+{% endblock %}

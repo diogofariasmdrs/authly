@@ -269,7 +269,7 @@
     // Só volta a espiar se a pessoa for para outro campo e depois voltar para a senha.
     const ESPIADAS = 2, TEMPO_ESPIANDO = 1.2, PAROU_DE_DIGITAR = 1.6;
     let espiadas = 0, ultimaTecla = -10, proximaEspiada = 0, espiouEm = -10, espiouAte = -10, ladoDaEspiada = -1;
-    senha.addEventListener("input", function () { // só avisa que houve digitação, não lê a senha
+    senha?.addEventListener("input", function () { // só avisa que houve digitação, não lê a senha
         if (segundos - ultimaTecla > PAROU_DE_DIGITAR) {
             proximaEspiada = Math.max(segundos + 0.9, espiouAte + 2);
         }
@@ -425,7 +425,7 @@
     }
 
     let inicio = null, anterior = 0, lentos = 0;
-    let tipoDaSenha = senha.type, trocouTipoEm = -10;
+    let tipoDaSenha = senha?.type, trocouTipoEm = -10;
     function animar(relogio) {
         requestAnimationFrame(animar);
         if (inicio === null) inicio = anterior = relogio;
@@ -445,7 +445,7 @@
         // Depois do carinho os movimentos ficam bem mais lentos, para ele voltar com calma
         const voltando = tempo > carinhoAte && tempo < carinhoAte + TEMPO_SORRINDO + TEMPO_VOLTANDO;
         const espiadinha = tempo < espiouAte + 1.2; // abaixa e sobe a mão de mansinho
-        if (senha.type !== tipoDaSenha) { // clicou em "Mostrar" ou "Ocultar": abre e tapa os olhos com calma
+        if (senha && senha.type !== tipoDaSenha) { // clicou em "Mostrar" ou "Ocultar": abre e tapa os olhos com calma
             tipoDaSenha = senha.type;
             trocouTipoEm = tempo;
         }

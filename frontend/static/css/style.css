@@ -212,6 +212,35 @@ label {
     padding-right: 5.4em;
 }
 
+/* Código de 6 números da verificação em duas etapas */
+.campo.codigo {
+    padding: 0 0.6em;
+    text-align: center;
+    font-size: 1.5em;
+    height: 2.2em;
+    letter-spacing: 0.6em;
+}
+
+.campo.codigo::placeholder {
+    color: #6f6696;
+}
+
+.lembrar {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    margin-bottom: 1em;
+    color: #d5cfe6;
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.lembrar input {
+    width: 1.1em;
+    height: 1.1em;
+    accent-color: #818cf8;
+}
+
 /* Senha e confirmação lado a lado, para o formulário não ficar mais alto */
 .senhas {
     display: grid;
