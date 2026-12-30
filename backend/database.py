@@ -79,3 +79,53 @@ def atualizar_senha(usuario_id, senha_hash):
     conexao.execute("UPDATE usuarios SET senha_hash = ? WHERE id = ?", (senha_hash, usuario_id))
     conexao.commit()
     conexao.close()
+
+# verificacao em duas etapas
+
+# verificação em duas etapas
+
+def duas_etapas_ativa(usuario_id):
+    conexao = conectar()
+    linha = conexao.execute("SELECT * FROM duas_etapas WHERE usuario_id = ?", (usuario_id,)).fetchone()
+    conexao.close()
+    return linha is not None
+
+def ativar_duas_etapas(usuario_id):
+    conexao = conectar()
+    conexao.execute("INSERT OR IGNORE INTO duas_etapas (usuario_id) VALUES (?)", (usuario_id,))
+    conexao.commit()
+    conexao.close()
+
+def desativar_duas_etapas(usuario_id):
+    conexao = conectar()
+    conexao.execute("DELETE FROM duas_etapas WHERE usuario_id = ?", (usuario_id,))
+    conexao.commit()
+    conexao.close()
+
+def salvar_codigo(usuario_id, codigo_hash, expira_em):
+    conexao = conectar()
+    conexao.execute(
+        "INSERT OR REPLACE INTO codigos (usuario_id, codigo_hash, expira_em) VALUES (?, ?, ?)",
+        (usuario_id, codigo_hash, expira_em),
+    )
+    # codigo novo apaga o antigo, tentativa = 0
+    conexao.commit()
+    conexao.close()
+
+def buscar_codigo(usuario_id):
+    conexao = conectar()
+    codigo = conexao.execute("SELECT * FROM codigos WHERE usuario_id = ?", (usuario_id,)).fetchone()
+    conexao.close()
+    return codigo
+
+def somar_tentativa(usuario_id):
+    conexao = conectar()
+    conexao.execute("UPDATE codigos SET tentativas = tentativas + 1 WHERE usuario_id = ?", (usuario_id,))
+    conexao.commit()
+    conexao.close()
+
+def apagar_codigo(usuario_id):
+    conexao = conectar()
+    conexao.execute("DELETE FROM codigos WHERE usuario_id = ?", (usuario_id,))
+    conexao.commit()
+    conexao.close()
