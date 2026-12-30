@@ -22,6 +22,23 @@ def criar_tabela():
     
     """)
 
+    conexao.execute("""
+    CREATE TABLE IF NOT EXISTS duas_etapas (
+    usuario_id INTEGER PRIMARY KEY
+    )
+    """)
+
+    conexao.execute("""
+    CREATE TABLE IF NOT EXISTS codigos (
+    usuario_id INTEGER PRIMARY KEY,
+    codigo_hash TEXT NOT NULL,
+    expira_em REAL NOT NULL,
+    tentativas INTEGER NOT NULL DEFAULT 0
+    )
+    """)
+
+    
+
     conexao.commit()
     conexao.close()
 
