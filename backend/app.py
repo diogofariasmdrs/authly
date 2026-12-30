@@ -131,6 +131,16 @@ def trocar_senha():
 
     return render_template("trocar_senha.html", csrf_token=gerar_token_csrf())
 
+@app.route("/conta")
+def conta():
+    usuario = buscar_por_id(session.get("usuario_id"))
+
+    if usuario is None:
+        flash("Entre para acessar essa página.", "erro")
+        return redirect(url_for("login"))
+
+    return render_template("conta.html", usuario=usuario)
+
 
 @app.route("/logout", methods =["POST"])
 def logout():
