@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block slogan %}Sua conta, <span>do seu jeito.</span>{% endblock %}
+{% block legenda %}Seus dados e sua segurança num lugar só.{% endblock %}
+
+{% block conteudo %}
+<div class="perfil">
+    <div class="avatar" aria-hidden="true">{{ usuario["nome"][0]|upper }}</div>
+    <h1>{{ usuario["nome"] }}</h1>
+    <p>{{ usuario["email"] }}</p>
+</div>
+
+<ul class="opcoes">
+    <li>
+        <a href="{{ url_for('trocar_senha') }}">
+            <strong>Trocar senha</strong>
+            <span>Escolha uma nova senha</span>
+        </a>
+    </li>
+    <li>
+        <!-- endereço fixo: a página não quebra antes de a rota existir -->
+        <a href="/duas-etapas">
+            <strong>Verificação em duas etapas</strong>
+            <span>Um código por e-mail ao entrar</span>
+        </a>
+    </li>
+</ul>
+
+<p class="rodape"><a href="{{ url_for('dashboard') }}">Voltar</a></p>
+{% endblock %}
