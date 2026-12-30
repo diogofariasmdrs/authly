@@ -13,6 +13,7 @@
 
     const semMovimento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const cadastro = tela.dataset.tela === "cadastro";
+    const correio = tela.dataset.tela === "codigo"; // segura a carta com o código
     const senha = document.querySelector("#senha");
     const erro = document.querySelector(".mensagem.erro");
 
@@ -29,6 +30,7 @@
     uniform float uTempo;
     uniform float uChegada;
     uniform float uCadastro;
+    uniform float uCarta;    // tamanho do envelope nas mãos (0 = sem)
     uniform float uCarinho;  // 0 normal, 1 olhos de coração
     uniform float uContente; // olhinhos sorrindo: ^ ^
     uniform float uPulo;
@@ -63,7 +65,7 @@
 
     vec2 menor(vec2 a, vec2 b) { return a.x < b.x ? a : b; }
 
-    // Distância até o boneco e o material: 1 traje, 2 detalhe roxo, 3 capacete, 4 luz, 5 bandeira
+    // Distância até o boneco e o material: 1 traje, 2 detalhe roxo, 3 capacete, 4 luz, 5 bandeira, 6 carta
     vec2 mapa(vec3 p) {
         // Capacete e "fones"
         vec2 d = vec2(length(p - vec3(0.0, 0.47, 0.0)) - 0.6, 3.0);
@@ -89,6 +91,10 @@
         r = min(r, length(vec2(length(g.xz) - 0.3, g.y)) - 0.075);
         r = min(r, caixa(p - vec3(0.0, -0.3, -0.36), vec3(0.36, 0.36, 0.14), 0.1));
         d = menor(d, vec2(r, 2.0));
+
+        if (uCarta > 0.02) {
+            d = menor(d, vec2(caixa(p - vec3(0.0, -0.46, 0.56), vec3(0.34, 0.22, 0.035) * uCarta, 0.02 * uCarta), 6.0));
+        }
 
         if (uCadastro > 0.5) {
             // Bandeira fincada: "este lugar agora é meu"
@@ -124,6 +130,14 @@
 
         vec3 cor = vec3(0.86, 0.86, 0.98);
         if (material > 1.5 && material < 2.5) cor = vec3(0.4, 0.36, 0.95);
+        if (material > 5.5) {
+            // Envelope: a aba em V e um selo
+            vec2 q = p.xy - vec2(0.0, -0.46);
+            float aba = abs(q.y - (abs(q.x) * 0.62 - 0.02));
+            vec3 papel = mix(vec3(0.96, 0.95, 1.0), vec3(0.45, 0.4, 0.95), smoothstep(0.022, 0.01, aba));
+            papel = mix(papel, vec3(1.0, 0.42, 0.64), smoothstep(0.052, 0.04, length(q - vec2(0.0, -0.025))));
+            return papel * (0.6 + 0.42 * difusa) + borda * 0.15;
+        }
         if (material > 4.5) {
             // Bandeira azul com o símbolo de uma conta (cabeça e ombros)
             vec2 q = p.xy - vec2(-1.25, 0.66);
@@ -240,7 +254,7 @@
     gl.vertexAttribPointer(posicao, 2, gl.FLOAT, false, 0, 0);
 
     const u = {};
-    for (const nome of ["uTela", "uGiro", "uOlhar", "uAberto", "uTempo", "uChegada", "uCadastro", "uCarinho", "uContente", "uPulo", "uEstica", "uCotoveloE", "uMaoE", "uCotoveloD", "uMaoD"]) {
+    for (const nome of ["uTela", "uGiro", "uOlhar", "uAberto", "uTempo", "uChegada", "uCadastro", "uCarta", "uCarinho", "uContente", "uPulo", "uEstica", "uCotoveloE", "uMaoE", "uCotoveloD", "uMaoD"]) {
         u[nome] = gl.getUniformLocation(programa, nome);
     }
 
@@ -250,7 +264,7 @@
     const agora = {
         cotoveloE: [-0.52, -0.45, 0.08], maoE: [-0.6, -0.66, 0.2],
         cotoveloD: [0.52, -0.45, 0.08], maoD: [0.6, -0.66, 0.2],
-        olhar: [0, 0], giro: [0, 0], amor: [0], contente: [0], pulinho: [0], zoom: [1],
+        olhar: [0, 0], giro: [0, 0], amor: [0], contente: [0], pulinho: [0], zoom: [1], carta: [0],
     };
     let mouseX = 0, mouseY = 0, proximaPiscada = 2.5;
 
@@ -307,8 +321,15 @@
             cotoveloE: [-0.52, -0.45, 0.08], maoE: [-0.6, -0.66, 0.2],
             cotoveloD: [0.52, -0.45, 0.08], maoD: [0.6, -0.66, 0.2],
             olhar: [mouseX * 0.15, -mouseY * 0.12], giro: [mouseX * 0.6, mouseY * 0.35],
-            amor: [0], contente: [0], pulinho: [0], zoom: [1],
+            amor: [0], contente: [0], pulinho: [0], zoom: [1], carta: [0],
         };
+        if (correio) { // as duas mãos seguram a carta na frente do peito
+            pose.cotoveloE = [-0.6, -0.48, 0.28];
+            pose.cotoveloD = [0.6, -0.48, 0.28];
+            pose.maoE = [-0.36, -0.53, 0.55];
+            pose.maoD = [0.36, -0.53, 0.55];
+            pose.carta = [1];
+        }
         if (cadastro) { // segura o mastro da bandeira
             pose.cotoveloE = [-0.58, -0.42, 0.12];
             pose.maoE = [-0.84, -0.25, 0.25];
@@ -327,6 +348,7 @@
             pose.olhar = [0, 0];
             pose.giro = [muito ? 0 : balanco * 0.28, -0.08];
             pose.amor = [1];
+            pose.carta = [0]; // solta a carta para comemorar
             pose.pulinho = [muito ? 0 : 1];
             pose.zoom = [muito ? 0.79 : 1]; // afasta a câmera para o pulo caber
             return pose;
@@ -340,6 +362,7 @@
         }
 
         if (campo && campo.closest(".campo-senha")) {
+            pose.carta = [0]; // precisa das mãos para tapar os olhos
             // Tapa os olhos; com "Mostrar" ligado, espia por cima das mãos.
             // Só olha qual campo está em uso, nunca o que está escrito na senha
             const y = senha.type === "password" ? 0.46 : 0.12;
@@ -364,7 +387,7 @@
             const lado = avancoDoTexto(campo) * 2 - 1;
             pose.olhar = [lado * 0.11, -0.11];
             pose.giro = [lado * 0.4, 0.42];
-        } else if (tempo < 6 || tempo % 12 < 3) {
+        } else if (!correio && (tempo < 6 || tempo % 12 < 3)) {
             // Acena ao chegar e de vez em quando
             pose.cotoveloD = [0.66, -0.2, 0.1];
             pose.maoD = [0.93 + Math.sin(tempo * 7) * 0.12, 0.2, 0.15];
@@ -413,6 +436,7 @@
         gl.uniform1f(u.uTempo, tempo);
         gl.uniform1f(u.uChegada, chegada * agora.zoom[0]);
         gl.uniform1f(u.uCadastro, cadastro ? 1 : 0);
+        gl.uniform1f(u.uCarta, agora.carta[0]);
         gl.uniform1f(u.uCarinho, agora.amor[0]);
         gl.uniform1f(u.uContente, agora.contente[0]);
         gl.uniform1f(u.uPulo, agora.pulinho[0] * Math.abs(Math.sin(tempo * 5.5)) * 0.1 + salto.altura);
@@ -521,6 +545,10 @@
             const x = Math.cos(angulo), y = Math.sin(angulo);
             const brilhinho = document.createElement("i");
             brilhinho.className = "brilhinho";
+            if (correio) { // na verificação saem 0 e 1
+                brilhinho.classList.add("digito");
+                brilhinho.textContent = Math.random() < 0.5 ? "0" : "1";
+            }
             brilhinho.style.left = area.left + area.width / 2 + "px";
             brilhinho.style.top = area.top + area.height / 2 + "px";
             brilhinho.style.setProperty("--tamanho", 12 + Math.random() * 20 + "px");

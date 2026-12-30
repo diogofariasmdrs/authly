@@ -86,7 +86,10 @@ function brilho(x, y, dentro, fora, cor, forca) {
 }
 
 // Estrelas vindo na nossa direção; na entrada do login viram riscos de luz
+const emCodigo = tela.dataset.pontos === "codigo"; // telas de verificação: 0 e 1 no lugar das estrelas
+
 function desenharEstrelas(passo, velocidade) {
+    ctx.textAlign = "center";
     ctx.lineCap = "round";
     for (const e of estrelas) {
         e.z -= velocidade * passo;
@@ -99,6 +102,15 @@ function desenharEstrelas(passo, velocidade) {
         const x = 450 + (e.x + camX * 60) / e.z;
         const y = 420 + (e.y + camY * 60) / e.z;
         ctx.globalAlpha = Math.min(1, (2 - e.z) * 1.5) * 0.75;
+        if (emCodigo) {
+            ctx.globalAlpha = Math.min(1, ctx.globalAlpha * 1.5);
+            e.digito = e.digito || (Math.random() < 0.5 ? "0" : "1");
+            if (Math.random() < passo * 0.4) e.digito = e.digito === "0" ? "1" : "0";
+            ctx.fillStyle = "#7dffb0";
+            ctx.font = "700 " + Math.min(40, 17 / e.z) + "px monospace";
+            ctx.fillText(e.digito, x, y);
+            continue;
+        }
         ctx.strokeStyle = "#dfe6ff";
         ctx.lineWidth = Math.min(3, 1.5 / e.z);
         ctx.beginPath();

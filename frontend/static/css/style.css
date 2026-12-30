@@ -54,6 +54,19 @@ body {
 }
 
 /* Cena 3D do login e do cadastro (js/espaco.js), por cima do fundo sem os planetas */
+.hacker .ilustracao.animada::before {
+    background-image: url("../images/espaco-codigo.svg") !important; /* sem estrelas: ali vão os 0 e 1 */
+}
+
+.brilhinho.digito {
+    background: none;
+    clip-path: none;
+    color: #7dffb0;
+    font: 700 var(--tamanho) monospace;
+    font-style: normal;
+    text-shadow: 0 0 8px rgba(125, 255, 176, 0.8);
+}
+
 .ilustracao.animada::before {
     background-image: url("../images/espaco-fundo.svg");
 }
@@ -210,6 +223,65 @@ label {
 
 .campo-senha:has(.mostrar) .campo {
     padding-right: 5.4em;
+}
+
+/* Página Minha conta */
+.perfil {
+    margin-bottom: 1.6em;
+    text-align: center;
+}
+
+.avatar {
+    display: grid;
+    place-items: center;
+    width: 4.6em;
+    height: 4.6em;
+    margin: 0 auto 0.8em;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4f46e5, #818cf8);
+    font-size: 1.3em;
+    font-weight: 600;
+}
+
+.perfil h1 {
+    font-size: 1.7em;
+    overflow-wrap: anywhere;
+}
+
+.perfil p {
+    color: #d5cfe6;
+    overflow-wrap: anywhere;
+}
+
+.opcoes {
+    list-style: none;
+    padding: 0;
+}
+
+.opcoes a {
+    display: block;
+    margin-bottom: 0.8em;
+    padding: 0.9em 1.1em;
+    border: 1px solid #3b3163;
+    border-radius: 12px;
+    background: #2e2453;
+    color: #ffffff;
+    text-decoration: none;
+    transition: border-color 0.2s;
+}
+
+.opcoes a:hover {
+    border-color: #818cf8;
+}
+
+.opcoes strong {
+    display: block;
+    font-weight: 600;
+}
+
+.opcoes span {
+    color: #b9b2d0;
+    font-size: 0.9em;
 }
 
 /* Código de 6 números da verificação em duas etapas */

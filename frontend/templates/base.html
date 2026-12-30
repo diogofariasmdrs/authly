@@ -13,7 +13,7 @@
             <img class="logo" src="{{ url_for('static', filename='images/logo-clara.png') }}" alt="Authly">
 
             {% block chamada %}
-            <canvas id="espaco" data-entrada="{% block entrada %}chegada{% endblock %}" aria-hidden="true"></canvas>
+            <canvas id="espaco" data-entrada="{% block entrada %}chegada{% endblock %}" data-pontos="{% block pontos %}estrelas{% endblock %}" aria-hidden="true"></canvas>
             <script src="{{ url_for('static', filename='js/espaco.js') }}"></script>
 
             <div class="chamada">

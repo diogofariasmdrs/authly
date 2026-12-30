@@ -3,8 +3,11 @@
 {% block slogan %}Só mais <span>um passo.</span>{% endblock %}
 {% block legenda %}Confirme que é você mesmo.{% endblock %}
 
+{% block layout %}hacker{% endblock %}
+{% block pontos %}codigo{% endblock %}
+
 {% block emblema %}
-<canvas id="emblema" data-tela="login" aria-hidden="true"></canvas>
+<canvas id="emblema" data-tela="codigo" aria-hidden="true"></canvas>
 <script src="{{ url_for('static', filename='js/emblema.js') }}" defer></script>
 {% endblock %}
 
