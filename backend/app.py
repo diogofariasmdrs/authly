@@ -1,9 +1,12 @@
 
 import secrets
 import re
+import time
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import generate_password_hash, check_password_hash
 from database import atualizar_senha, buscar_por_email, buscar_por_id, cadastrar_usuario, criar_tabela
+from database import duas_etapas_ativa, ativar_duas_etapas, desativar_duas_etapas
+from database import salvar_codigo, buscar_codigo, somar_tentativa, apagar_codigo
 
 app = Flask(__name__,  #onde ta o html / css
 template_folder="../frontend/templates",
@@ -141,6 +144,74 @@ def conta():
 
     return render_template("conta.html", usuario=usuario)
 
+
+def criar_codigo(usuario_id):
+    codigo = f"{secrets.randbelow(1000000):06d}" #sorteia 
+    salvar_codigo(usuario_id, generate_password_hash(codigo), time.time() + 600)
+    print("CÓDIGO DE VERIFICAÇÃO:", codigo)
+
+def codigo_correto(usuario_id, digitado):
+    salvo = buscar_codigo(usuario_id)
+
+    if salvo is None or time.time() > salvo["expira_em"] or salvo["tentativas"] >= 5:
+        return False
+
+    if not check_password_hash(salvo["codigo_hash"], digitado):
+        somar_tentativa(usuario_id)
+        return False
+
+    apagar_codigo(usuario_id)
+    return True
+
+@app.route("/duas-etapas", methods=["GET", "POST"])
+def duas_etapas():
+    usuario = buscar_por_id(session.get("usuario_id"))
+
+    if usuario is None:
+        flash("Entre para acessar essa página.", "erro")
+        return redirect(url_for("login"))
+
+    ativa = duas_etapas_ativa(usuario["id"])
+
+    if request.method == "POST":
+        if not csrf_valido(): #só entra quem tiver logado
+            flash("Sua sessão expirou. Tente novamente.", "erro")
+            return redirect(url_for("duas_etapas"))
+
+        if not ativa:
+            criar_codigo(usuario["id"])
+            return redirect(url_for("confirmar_duas_etapas"))
+
+        if check_password_hash(usuario["senha_hash"], request.form.get("senha", "")):
+            desativar_duas_etapas(usuario["id"])
+            flash("Verificação em duas etapas desativada.", "sucesso")
+            return redirect(url_for("dashboard"))
+
+        flash("Senha incorreta.", "erro")
+
+    return render_template("duas_etapas.html", ativa=ativa, csrf_token=gerar_token_csrf())
+
+@app.route("/duas-etapas/confirmar", methods=["GET", "POST"])
+def confirmar_duas_etapas():
+    usuario = buscar_por_id(session.get("usuario_id"))
+
+    if usuario is None:
+        flash("Entre para acessar essa página.", "erro")
+        return redirect(url_for("login"))
+
+    if request.method == "POST":
+        if not csrf_valido():
+            flash("Sua sessão expirou. Tente novamente.", "erro")
+            return redirect(url_for("duas_etapas"))
+
+        if codigo_correto(usuario["id"], request.form.get("codigo", "").strip()):
+            ativar_duas_etapas(usuario["id"])
+            flash("Verificação em duas etapas ativada!", "sucesso")
+            return redirect(url_for("dashboard"))
+
+        flash("Código incorreto ou expirado.", "erro")
+
+    return render_template("codigo.html", acao=url_for("confirmar_duas_etapas"), pode_lembrar=False, csrf_token=gerar_token_csrf())
 
 @app.route("/logout", methods =["POST"])
 def logout():
