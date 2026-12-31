@@ -2,6 +2,7 @@
 import secrets
 import re
 import time
+from itsdangerous import BadSignature, URLSafeTimedSerializer
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import generate_password_hash, check_password_hash
 from database import atualizar_senha, buscar_por_email, buscar_por_id, cadastrar_usuario, criar_tabela
@@ -16,6 +17,19 @@ app.config.from_pyfile("instance/config.py")
 criar_tabela()
 
 SENHAS_FRACAS = {"12345678", "123456789", "1234567890", "11111111", "password", "senha123", "qwertyui"}
+
+TRINTA_DIAS = 30 * 24 * 60 * 60     
+
+def assinador():                    
+    return URLSafeTimedSerializer(app.config["SECRET_KEY"], salt="lembrar")
+
+def navegador_lembrado(usuario_id):  
+    try:
+        lembrado = assinador().loads(request.cookies.get("lembrar", ""), max_age=TRINTA_DIAS) 
+    except BadSignature:          
+        return False
+    return lembrado == usuario_id   
+
 
 def gerar_token_csrf():
     if "csrf_token" not in session:
@@ -49,7 +63,7 @@ def login():
         if usuario and check_password_hash(usuario["senha_hash"], senha):
             session.clear()
 
-            if duas_etapas_ativa(usuario["id"]):    
+            if duas_etapas_ativa(usuario["id"]) and not navegador_lembrado(usuario["id"]):   #
                 criar_codigo(usuario["id"])         
                 session["pendente_id"] = usuario["id"]   
                 return redirect(url_for("login_codigo"))
@@ -233,7 +247,12 @@ def login_codigo():
         if codigo_correto(usuario["id"], request.form.get("codigo", "").strip()):   
             session.clear()                  
             session["usuario_id"] = usuario["id"]   
-            return redirect(url_for("dashboard"))
+            resposta = redirect(url_for("dashboard"))  
+
+            if request.form.get("lembrar"):           
+                cookie = assinador().dumps(usuario["id"]) 
+                resposta.set_cookie("lembrar", cookie, max_age=TRINTA_DIAS, httponly=True, samesite="Lax") 
+            return resposta
 
         flash("Código incorreto ou expirado.", "erro")
 
