@@ -11,20 +11,29 @@ if (botao) {
     });
 }
 
-// Contagem regressiva do aviso "Espere 40 segundos..."
+// Contagem regressiva: o Python escreve "Espere 300 segundos" e aqui vira 5m, 4m 59s... 59s
+function formatarTempo(total) {
+    const minutos = Math.floor(total / 60), segundos = total % 60;
+    if (!minutos) return segundos + "s";
+    return segundos ? minutos + "m " + segundos + "s" : minutos + "m";
+}
+
 document.querySelectorAll(".mensagem").forEach(function (aviso) {
-    const achado = aviso.textContent.match(/Espere (\d+)s/);
+    const original = aviso.textContent.trim();
+    const achado = original.match(/Espere (\d+) segundos/);
     if (!achado) return;
 
     const fim = Date.now() + Number(achado[1]) * 1000; // pela hora, para não atrasar em aba escondida
-    const relogio = setInterval(function () {
+    function atualizar() {
         const faltam = Math.ceil((fim - Date.now()) / 1000);
         if (faltam > 0) {
-            aviso.textContent = "Espere " + faltam + (faltam === 1 ? "s" : "s") + " para pedir outro código.";
+            aviso.textContent = original.replace(achado[0], "Espere " + formatarTempo(faltam));
         } else {
             clearInterval(relogio);
-            aviso.textContent = "Pronto, já pode pedir outro código.";
+            aviso.textContent = original.includes("código") ? "Pronto, já pode pedir outro código." : "Pronto, já pode tentar de novo.";
             aviso.classList.replace("erro", "sucesso"); // de vermelho para verde
         }
-    }, 250);
+    }
+    const relogio = setInterval(atualizar, 250);
+    atualizar();
 });

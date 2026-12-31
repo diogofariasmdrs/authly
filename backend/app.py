@@ -20,6 +20,21 @@ criar_tabela()
 
 SENHAS_FRACAS = {"12345678", "123456789", "1234567890", "11111111", "password", "senha123", "qwertyui"}
 
+MAXIMO_DE_ERROS = 5
+TEMPO_BLOQUEADO = 5 * 60       
+erros_de_login = {}           
+def login_bloqueado(email):
+    quantos, ultimo = erros_de_login.get(email, (0, 0))   # lê a anotação; se não tiver, 0
+
+    if time.time() - ultimo > TEMPO_BLOQUEADO:   # já passou o tempo
+        erros_de_login.pop(email, None)          # apaga a anotação
+        return False
+
+    return quantos >= MAXIMO_DE_ERROS            # True se chegou em 5
+
+def registrar_erro(email):
+    quantos, ultimo = erros_de_login.get(email, (0, 0))
+    erros_de_login[email] = (quantos + 1, time.time())   # soma 1 e guarda a hora
 TRINTA_DIAS = 30 * 24 * 60 * 60     
 
 def assinador():                    
@@ -52,7 +67,7 @@ def login():
     if buscar_por_id(session.get("usuario_id")):
         return redirect(url_for("dashboard"))
     
-    email = '' #pra deixar de ficar vazio
+    email = '' 
     
     if request.method == "POST":
         if not csrf_valido():
@@ -60,11 +75,16 @@ def login():
             return redirect(url_for("login"))
         email = request.form.get("email", "").strip().lower()
         senha = request.form.get("senha", "")
+        if login_bloqueado(email):           
+            faltam = int(erros_de_login[email][1] + TEMPO_BLOQUEADO - time.time()) + 1
+            flash(f"Muitas tentativas. Espere {faltam} segundos.", "erro")
+            return render_template("login.html", csrf_token=gerar_token_csrf(), email=email)   # nem confere a senha
+
         usuario = buscar_por_email(email)
 
         if usuario and check_password_hash(usuario["senha_hash"], senha):
             session.clear()
-
+            erros_de_login.pop(email, None)  # acertou: zera os erros
             if duas_etapas_ativa(usuario["id"]) and not navegador_lembrado(usuario["id"]):   #
                 criar_codigo(usuario["id"])         
                 session["pendente_id"] = usuario["id"]   
@@ -72,7 +92,7 @@ def login():
 
             session["usuario_id"] = usuario["id"]
             return redirect(url_for("dashboard"))
-
+        registrar_erro(email)                # anota mais um erro
         flash("E-mail ou senha incorretos.", "erro")
 
     return render_template("login.html", csrf_token=gerar_token_csrf(), email=email)
