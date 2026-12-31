@@ -129,3 +129,12 @@ def apagar_codigo(usuario_id):
     conexao.execute("DELETE FROM codigos WHERE usuario_id = ?", (usuario_id,))
     conexao.commit()
     conexao.close()
+
+
+def excluir_usuario(usuario_id):
+    conexao = conectar()
+    conexao.execute("DELETE FROM codigos WHERE usuario_id = ?", (usuario_id,))
+    conexao.execute("DELETE FROM duas_etapas WHERE usuario_id = ?", (usuario_id,))
+    conexao.execute("DELETE FROM usuarios WHERE id = ?", (usuario_id,))
+    conexao.commit()
+    conexao.close()

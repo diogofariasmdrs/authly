@@ -9,7 +9,7 @@ from flask import Flask, flash, redirect, render_template, request, session, url
 from werkzeug.security import generate_password_hash, check_password_hash
 from database import atualizar_senha, buscar_por_email, buscar_por_id, cadastrar_usuario, criar_tabela
 from database import duas_etapas_ativa, ativar_duas_etapas, desativar_duas_etapas
-from database import salvar_codigo, buscar_codigo, somar_tentativa, apagar_codigo
+from database import salvar_codigo, buscar_codigo, somar_tentativa, apagar_codigo, excluir_usuario
 
 app = Flask(__name__,  #onde ta o html / css
 template_folder="../frontend/templates",
@@ -318,6 +318,29 @@ def reenviar_codigo():
     if pendente:                                   
         return redirect(url_for("login_codigo"))
     return redirect(url_for("confirmar_duas_etapas"))
+
+@app.route("/excluir-conta", methods=["GET", "POST"])     
+def excluir_conta():
+    usuario = buscar_por_id(session.get("usuario_id"))   
+
+    if usuario is None:
+        flash("Entre para acessar essa página.", "erro")  
+        return redirect(url_for("login"))
+
+    if request.method == "POST":
+        if not csrf_valido():                             
+            flash("Sua sessão expirou. Tente novamente.", "erro")   
+            return redirect(url_for("excluir_conta"))
+
+        if check_password_hash(usuario["senha_hash"], request.form.get("senha", "")):
+            excluir_usuario(usuario["id"])                
+            session.clear()
+            flash("Sua conta foi excluída.", "sucesso")
+            return redirect(url_for("login"))
+
+        flash("Senha incorreta.", "erro")                 
+
+    return render_template("excluir_conta.html", csrf_token=gerar_token_csrf())   # 4 espaços
 
 @app.route("/logout", methods =["POST"])
 def logout():
