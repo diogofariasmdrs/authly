@@ -35,5 +35,11 @@
     <button class="botao" type="submit">Confirmar</button>
 </form>
 
+<!-- endereço fixo: a tela não quebra antes de a rota existir -->
+<form class="reenviar" action="/reenviar-codigo" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit">Reenviar código</button>
+</form>
+
 <p class="rodape"><a href="{{ url_for('login') }}">Voltar</a></p>
 {% endblock %}

@@ -168,10 +168,10 @@ def conta():
 
 def enviar_codigo(destino, codigo):
     mensagem = EmailMessage()                               
-    mensagem["Subject"] = "Seu código do Authly"          
+    mensagem["Subject"] = "Verificação 2FA do Authly"          
     mensagem["From"] = app.config["EMAIL_REMETENTE"]        
     mensagem["To"] = destino                              
-    mensagem.set_content(f"Seu código é {codigo}. Ele vale por 10 minutos.") 
+    mensagem.set_content(f"O código de autenticação é: {codigo} \nEle vale por 10 minutos.") 
 
     with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=10) as servidor:  
         servidor.login(app.config["EMAIL_REMETENTE"], app.config["EMAIL_SENHA"])   
@@ -274,6 +274,30 @@ def login_codigo():
         flash("Código incorreto ou expirado.", "erro")
 
     return render_template("codigo.html", acao=url_for("login_codigo"), pode_lembrar=True, csrf_token=gerar_token_csrf())   # mostra a tela do código
+
+@app.route("/reenviar-codigo", methods=["POST"])    
+def reenviar_codigo():
+    pendente = session.get("pendente_id")          
+    usuario_id = pendente or session.get("usuario_id")   
+
+    if buscar_por_id(usuario_id) is None:          
+        return redirect(url_for("login"))
+
+    if not csrf_valido():                            
+        flash("Sua sessão expirou. Tente novamente.", "erro")
+        return redirect(url_for("login"))
+
+    salvo = buscar_codigo(usuario_id)               
+    if salvo and salvo["expira_em"] - time.time() > 540:   
+        faltam = int(salvo["expira_em"] - time.time() - 540) + 1
+        flash(f"Espere {faltam}s para pedir outro código.", "erro")
+    else:
+        criar_codigo(usuario_id)                     
+        flash("Geramos um novo código. Confira seu e-mail e o spam.", "sucesso")
+
+    if pendente:                                   
+        return redirect(url_for("login_codigo"))
+    return redirect(url_for("confirmar_duas_etapas"))
 
 @app.route("/logout", methods =["POST"])
 def logout():

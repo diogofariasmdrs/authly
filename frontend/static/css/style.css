@@ -225,6 +225,20 @@ label {
     padding-right: 5.4em;
 }
 
+.reenviar {
+    margin-top: 1em;
+    text-align: center;
+}
+
+.reenviar button {
+    border: 0;
+    background: none;
+    color: #a5b4fc;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
 /* Página Minha conta */
 .perfil {
     margin-bottom: 1.6em;
