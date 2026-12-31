@@ -48,6 +48,12 @@ def login():
 
         if usuario and check_password_hash(usuario["senha_hash"], senha):
             session.clear()
+
+            if duas_etapas_ativa(usuario["id"]):    
+                criar_codigo(usuario["id"])         
+                session["pendente_id"] = usuario["id"]   
+                return redirect(url_for("login_codigo"))
+
             session["usuario_id"] = usuario["id"]
             return redirect(url_for("dashboard"))
 
@@ -212,6 +218,26 @@ def confirmar_duas_etapas():
         flash("Código incorreto ou expirado.", "erro")
 
     return render_template("codigo.html", acao=url_for("confirmar_duas_etapas"), pode_lembrar=False, csrf_token=gerar_token_csrf())
+
+@app.route("/login/codigo", methods=["GET", "POST"]) 
+def login_codigo():
+    usuario = buscar_por_id(session.get("pendente_id"))   
+    if usuario is None:                         
+        return redirect(url_for("login"))        
+
+    if request.method == "POST":                 
+        if not csrf_valido():                   
+            flash("Sua sessão expirou. Tente novamente.", "erro")
+            return redirect(url_for("login"))
+
+        if codigo_correto(usuario["id"], request.form.get("codigo", "").strip()):   
+            session.clear()                  
+            session["usuario_id"] = usuario["id"]   
+            return redirect(url_for("dashboard"))
+
+        flash("Código incorreto ou expirado.", "erro")
+
+    return render_template("codigo.html", acao=url_for("login_codigo"), pode_lembrar=False, csrf_token=gerar_token_csrf())   # mostra a tela do código
 
 @app.route("/logout", methods =["POST"])
 def logout():
