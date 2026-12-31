@@ -2,6 +2,8 @@
 import secrets
 import re
 import time
+import smtplib                          
+from email.message import EmailMessage  
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -164,11 +166,26 @@ def conta():
 
     return render_template("conta.html", usuario=usuario)
 
+def enviar_codigo(destino, codigo):
+    mensagem = EmailMessage()                               
+    mensagem["Subject"] = "Seu código do Authly"          
+    mensagem["From"] = app.config["EMAIL_REMETENTE"]        
+    mensagem["To"] = destino                              
+    mensagem.set_content(f"Seu código é {codigo}. Ele vale por 10 minutos.") 
+
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=10) as servidor:  
+        servidor.login(app.config["EMAIL_REMETENTE"], app.config["EMAIL_SENHA"])   
+        servidor.send_message(mensagem)                     
 
 def criar_codigo(usuario_id):
     codigo = f"{secrets.randbelow(1000000):06d}" #sorteia 
     salvar_codigo(usuario_id, generate_password_hash(codigo), time.time() + 600)
-    print("CÓDIGO DE VERIFICAÇÃO:", codigo)
+    usuario = buscar_por_id(usuario_id)        
+
+    try:                                       
+        enviar_codigo(usuario["email"], codigo)
+    except (smtplib.SMTPException, OSError):   
+        flash("Não consegui enviar o e-mail. Tente de novo.", "erro")
 
 def codigo_correto(usuario_id, digitado):
     salvo = buscar_codigo(usuario_id)
@@ -256,7 +273,7 @@ def login_codigo():
 
         flash("Código incorreto ou expirado.", "erro")
 
-    return render_template("codigo.html", acao=url_for("login_codigo"), pode_lembrar=False, csrf_token=gerar_token_csrf())   # mostra a tela do código
+    return render_template("codigo.html", acao=url_for("login_codigo"), pode_lembrar=True, csrf_token=gerar_token_csrf())   # mostra a tela do código
 
 @app.route("/logout", methods =["POST"])
 def logout():
